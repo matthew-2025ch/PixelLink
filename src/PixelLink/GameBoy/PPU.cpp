@@ -1,11 +1,10 @@
-#include <PixelLink/GameBoy/PPU.hpp>
-
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 
 #include <PixelLink/GameBoy/Bus.hpp>
+#include <PixelLink/GameBoy/PPU.hpp>
 
 namespace PixelLink::GameBoy {
 

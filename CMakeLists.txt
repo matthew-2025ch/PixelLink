@@ -50,6 +50,14 @@ pixellink_add_spdlog()
 # Game Boy emulator core
 # ------------------------------------------------------------
 
+add_library(PixelLinkCore STATIC src/PixelLink/Core/CoreRegistry.cpp)
+add_library(PixelLink::Core ALIAS PixelLinkCore)
+target_include_directories(PixelLinkCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_library(PixelLinkNetplay STATIC src/PixelLink/Multiplayer/Session.cpp)
+add_library(PixelLink::Netplay ALIAS PixelLinkNetplay)
+target_include_directories(PixelLinkNetplay PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 add_library(PixelLinkGameBoy STATIC
     src/PixelLink/GameBoy/APU.cpp
     src/PixelLink/GameBoy/Mapper/ROMOnly.cpp
@@ -60,6 +68,7 @@ add_library(PixelLinkGameBoy STATIC
     src/PixelLink/GameBoy/Cartridge.cpp
     src/PixelLink/GameBoy/CPU.cpp
     src/PixelLink/GameBoy/GameBoy.cpp
+    src/PixelLink/GameBoy/GameBoyCore.cpp
     src/PixelLink/GameBoy/Joypad.cpp
     src/PixelLink/GameBoy/PPU.cpp
     src/PixelLink/GameBoy/Timer.cpp
@@ -72,6 +81,11 @@ target_include_directories(PixelLinkGameBoy
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+target_link_libraries(PixelLinkGameBoy PUBLIC PixelLink::Core)
+
+add_library(PixelLinkRuntime STATIC src/PixelLink/Runtime/BuiltInCores.cpp)
+add_library(PixelLink::Runtime ALIAS PixelLinkRuntime)
+target_link_libraries(PixelLinkRuntime PUBLIC PixelLink::Core PRIVATE PixelLink::GameBoy)
 
 # ------------------------------------------------------------
 # Embeddable emulator
@@ -90,8 +104,10 @@ target_include_directories(PixelLinkEmulator
 
 target_link_libraries(PixelLinkEmulator
     PUBLIC
-        PixelLink::GameBoy
+        PixelLink::Core
         SDL3::SDL3
+    PRIVATE
+        PixelLink::Runtime
 )
 
 # ------------------------------------------------------------
@@ -103,7 +119,7 @@ add_library(PixelLinkDesktop STATIC
     src/PixelLink/Frontend/TextRenderer.cpp
     src/PixelLink/Frontend/Application.cpp
 )
-target_link_libraries(PixelLinkDesktop PUBLIC PixelLink::Emulator)
+target_link_libraries(PixelLinkDesktop PUBLIC PixelLink::Emulator PRIVATE PixelLink::Runtime)
 target_compile_definitions(PixelLinkDesktop PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 if(WIN32)
     target_link_libraries(PixelLinkDesktop PRIVATE gdi32 user32)
@@ -136,6 +152,11 @@ target_link_libraries(PixelLinkTestSupport PUBLIC PixelLink::Utils)
 target_compile_definitions(PixelLinkTestSupport PRIVATE
     PIXELLINK_TEST_LOG_DIR="${CMAKE_BINARY_DIR}/logs"
 )
+
+add_executable(ArchitectureTest Test/PixelLink/Architecture/Main.cpp)
+target_link_libraries(ArchitectureTest PRIVATE PixelLink::Core PixelLink::GameBoy PixelLink::Netplay PixelLink::TestSupport)
+add_test(NAME ArchitectureTest COMMAND ArchitectureTest)
+set_tests_properties(ArchitectureTest PROPERTIES TIMEOUT 15 LABELS "architecture;automatic")
 
 add_executable(GameBoyTest
     Test/PixelLink/GameBoy/Main.cpp
@@ -238,6 +259,7 @@ add_executable(DesktopTest
     Test/PixelLink/Desktop/ApplicationTest.cpp
     Test/PixelLink/Desktop/LocalGameTest.cpp
     Test/PixelLink/Desktop/LibraryPreviewTest.cpp
+    Test/PixelLink/Desktop/CoreReuseTest.cpp
     Test/PixelLink/Desktop/TestUtils.cpp
     # Reuse the automatic audio check also run by FrontendTest.
     Test/PixelLink/Frontend/AudioTest.cpp

@@ -1,7 +1,7 @@
+#include <utility>
+
 #include <PixelLink/GameBoy/Bus.hpp>
 #include <PixelLink/GameBoy/CPU.hpp>
-
-#include <utility>
 
 namespace PixelLink::GameBoy {
 

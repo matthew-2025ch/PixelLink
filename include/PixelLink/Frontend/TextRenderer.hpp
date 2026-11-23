@@ -1,7 +1,8 @@
 #pragma once
-#include <SDL3/SDL.h>
 #include <map>
 #include <string>
+
+#include <SDL3/SDL.h>
 
 namespace PixelLink::Frontend {
 // Rasterizes the Windows system font to SDL textures, so Chinese UI and ROM
@@ -14,6 +15,7 @@ public:
     TextRenderer& operator=(const TextRenderer&) = delete;
     void Draw(const std::string& text, float x, float y, int size,
               SDL_Color color, float maxWidth = 1000);
+    [[nodiscard]] float Width(const std::string& text, int size, float maxWidth = 1000);
     void BeginFrame() { ++frame_; }
     void EndFrame();
 private:
@@ -22,5 +24,6 @@ private:
     std::map<std::string, Label> cache_;
     std::uint64_t frame_ = 0;
     Label MakeLabel(const std::string& text, int size, int maxWidth);
+    Label& Prepare(const std::string& text, int size, int maxWidth);
 };
 }

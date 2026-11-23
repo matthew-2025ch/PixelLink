@@ -1,8 +1,9 @@
 #pragma once
 
-#include <PixelLink/Frontend/Application.hpp>
 #include <filesystem>
 #include <string>
+
+#include <PixelLink/Frontend/Application.hpp>
 
 namespace PixelLink::Test::Desktop::TestUtils {
 

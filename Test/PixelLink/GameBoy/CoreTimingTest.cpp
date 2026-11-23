@@ -2,8 +2,8 @@
 
 #include <PixelLink/GameBoy/Bus.hpp>
 #include <PixelLink/GameBoy/CPU.hpp>
-#include <PixelLink/Test/GameBoy/CPUAccess.hpp>
 #include <PixelLink/GameBoy/GameBoy.hpp>
+#include <PixelLink/Test/GameBoy/CPUAccess.hpp>
 #include <PixelLink/Test/TestFramework.hpp>
 #include <PixelLink/TestUtils/GameBoy.hpp>
 

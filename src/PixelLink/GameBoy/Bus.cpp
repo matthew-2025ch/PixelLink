@@ -1,12 +1,12 @@
+#include <algorithm>
+
 #include <PixelLink/GameBoy/APU.hpp>
 #include <PixelLink/GameBoy/Bus.hpp>
 #include <PixelLink/GameBoy/Cartridge.hpp>
 #include <PixelLink/GameBoy/Joypad.hpp>
 #include <PixelLink/GameBoy/PPU.hpp>
-#include <PixelLink/GameBoy/Timer.hpp>
 #include <PixelLink/GameBoy/Serial.hpp>
-
-#include <algorithm>
+#include <PixelLink/GameBoy/Timer.hpp>
 
 namespace PixelLink::GameBoy {
 

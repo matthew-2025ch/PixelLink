@@ -1,7 +1,7 @@
 #include <stdexcept>
 
-#include <PixelLink/GameBoy/Timer.hpp>
 #include <PixelLink/GameBoy/APU.hpp>
+#include <PixelLink/GameBoy/Timer.hpp>
 
 namespace PixelLink::GameBoy {
 

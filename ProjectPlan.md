@@ -325,3 +325,14 @@ WAN responsiveness is an engineering acceptance result to be measured, not a con
 Planning baseline revised on 2026-11-12. All unchecked items are pending implementation and acceptance. Stages 2 and 3 implement the games' original multiplayer communication, not shared control of one emulated console.
 
 ## Stage 4: Live Streaming Platform & Game Joining
+
+## Multi-System Foundation (2026-11-23)
+
+- [x] Console-neutral core, metadata inspection, registry and GB adapter; frontend uses dynamic video/frame rate/audio/input/save contracts.
+- [x] Player-specific save directory support, including independent GB battery RAM and RTC.
+- [x] Concept-map dark library and game layouts with existing save-failure recovery.
+- [x] Console-neutral peer session, versioned wire codec, synchronization interface and bounded in-process transport.
+- [x] Headless architecture regression and a second test-only console injected through the full desktop frontend.
+- [ ] Real NES/FC core, machine-specific synchronization protocols, GB event-boundary scheduler/cable/adapter, room UI and LAN/WAN sockets.
+
+See [architecture](docs/architecture.md) for extension points and remaining implementation boundaries. This foundation does not complete Stage 2 or Stage 3 multiplayer acceptance.

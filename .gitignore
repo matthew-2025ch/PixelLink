@@ -14,6 +14,9 @@ CTestTestfile.cmake
 
 CMakeUserPresets.json
 
+# JetBrains IDE
+.idea/
+
 # Visual Studio
 .vs/
 *.suo

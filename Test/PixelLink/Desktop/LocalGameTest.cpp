@@ -1,10 +1,12 @@
-#include <PixelLink/Test/TestFramework.hpp>
-#include <PixelLink/Test/TestSuites.hpp>
-#include <PixelLink/TestUtils/Desktop.hpp>
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <string>
+
+#include <PixelLink/GameBoy/GameBoyCore.hpp>
+#include <PixelLink/Test/TestFramework.hpp>
+#include <PixelLink/Test/TestSuites.hpp>
+#include <PixelLink/TestUtils/Desktop.hpp>
 
 namespace fs = std::filesystem;
 using namespace PixelLink::Frontend;
@@ -34,7 +36,7 @@ void testLocalGameAudioAndRendering() {
         bool signal = false;
         bool left = false, right = false;
         double peak = 0;
-        auto& core = app.CurrentEmulator()->Core();
+        auto& core = PixelLink::GameBoy::GetMachine(app.CurrentEmulator()->Core());
         core.GetAPU().SetSampleCaptureEnabled(true);
         auto nextFrame = SDL_GetTicksNS();
         const auto frameDuration = static_cast<Uint64>(1'000'000'000.0 * 70'224 / 4'194'304);

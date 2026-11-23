@@ -5,10 +5,10 @@
 #include <stdexcept>
 #include <thread>
 
-#include <SDL3/SDL.h>
-
 #include <PixelLink/Frontend/Emulator.hpp>
 #include <PixelLink/Test/TestFramework.hpp>
+
+#include <SDL3/SDL.h>
 
 using namespace PixelLink::Frontend;
 
@@ -19,10 +19,10 @@ namespace {
 constexpr int WINDOW_SCALE = 4;
 
 constexpr int WINDOW_WIDTH =
-    Emulator::SCREEN_WIDTH * WINDOW_SCALE;
+    160 * WINDOW_SCALE;
 
 constexpr int WINDOW_HEIGHT =
-    Emulator::SCREEN_HEIGHT * WINDOW_SCALE;
+    144 * WINDOW_SCALE;
 
 const std::filesystem::path ROM_PATH =
     std::filesystem::path(PIXELLINK_PROJECT_DIR) /

@@ -1,9 +1,9 @@
-#include <PixelLink/TestUtils/Desktop.hpp>
-
 #include <algorithm>
 #include <fstream>
 #include <stdexcept>
 #include <vector>
+
+#include <PixelLink/TestUtils/Desktop.hpp>
 
 namespace fs = std::filesystem;
 using namespace PixelLink::Frontend;

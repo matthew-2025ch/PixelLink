@@ -1,11 +1,11 @@
 #pragma once
 
-#include "PixelLink/GameBoy/Mapper/Mapper.hpp"
-
 #include <array>
 #include <chrono>
 #include <cstdint>
 #include <vector>
+
+#include "PixelLink/GameBoy/Mapper/Mapper.hpp"
 
 namespace PixelLink::GameBoy {
 

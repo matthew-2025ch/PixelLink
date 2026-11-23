@@ -1,8 +1,10 @@
-#include <PixelLink/Frontend/Application.hpp>
-#include <SDL3/SDL_main.h>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+
+#include <PixelLink/Frontend/Application.hpp>
+
+#include <SDL3/SDL_main.h>
 
 int main(int argc, char* argv[]) {
     using namespace PixelLink::Frontend;

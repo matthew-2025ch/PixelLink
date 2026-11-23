@@ -1,7 +1,7 @@
-#include <PixelLink/Utils/Logger.hpp>
-
 #include <memory>
 #include <string>
+
+#include <PixelLink/Utils/Logger.hpp>
 
 #include <spdlog/cfg/env.h>
 #include <spdlog/sinks/basic_file_sink.h>

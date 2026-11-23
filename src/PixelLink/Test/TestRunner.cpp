@@ -1,6 +1,3 @@
-#include <PixelLink/Utils/Logger.hpp>
-#include <PixelLink/Test/TestRunner.hpp>
-
 #include <algorithm>
 #include <chrono>
 #include <ctime>
@@ -14,6 +11,9 @@
 #include <string>
 #include <system_error>
 #include <vector>
+
+#include <PixelLink/Test/TestRunner.hpp>
+#include <PixelLink/Utils/Logger.hpp>
 
 namespace PixelLink::Test {
 using Utils::GetLogger;

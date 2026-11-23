@@ -5,8 +5,8 @@
 #include <filesystem>
 #include <iosfwd>
 #include <memory>
-#include <string>
 #include <string_view>
+#include <string>
 #include <vector>
 
 #include <PixelLink/GameBoy/Mapper/Mapper.hpp>
@@ -29,7 +29,7 @@ public:
     Cartridge() = default;
     ~Cartridge() noexcept;
 
-    auto Load(const std::filesystem::path& path) -> void;
+    auto Load(const std::filesystem::path& path, const std::filesystem::path& saveDirectory = {}) -> void;
     auto Save() -> void;
 
     auto Read(uint16_t address) const -> uint8_t;

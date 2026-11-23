@@ -1,17 +1,17 @@
 #include <algorithm>
-#include <fstream>
-#include <format>
-#include <iterator>
-#include <stdexcept>
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <format>
+#include <fstream>
+#include <iterator>
+#include <stdexcept>
 
 #include <PixelLink/GameBoy/Cartridge.hpp>
-#include <PixelLink/GameBoy/Mapper/ROMOnly.hpp>
 #include <PixelLink/GameBoy/Mapper/MBC1.hpp>
 #include <PixelLink/GameBoy/Mapper/MBC3.hpp>
 #include <PixelLink/GameBoy/Mapper/MBC5.hpp>
+#include <PixelLink/GameBoy/Mapper/ROMOnly.hpp>
 
 namespace PixelLink::GameBoy {
 
@@ -54,6 +54,7 @@ auto WriteBytes(
 ) -> void {
     // Write beside the destination and replace only after the complete data
     // has been flushed. Failed writes must not truncate the previous save.
+    std::filesystem::create_directories(path.parent_path());
     auto temporary = path;
     temporary += "." + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".tmp";
     std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
@@ -90,7 +91,8 @@ Cartridge::~Cartridge() noexcept {
 }
 
 auto Cartridge::Load(
-    const std::filesystem::path& path
+    const std::filesystem::path& path,
+    const std::filesystem::path& saveDirectory
 ) -> void
 {
     Save();
@@ -119,9 +121,10 @@ auto Cartridge::Load(
     ParseHeader();
     ConfigureMapper();
 
-    savePath_ = absolutePath;
+    const auto saveBase = saveDirectory.empty() ? absolutePath : std::filesystem::absolute(saveDirectory) / absolutePath.filename();
+    savePath_ = saveBase;
     savePath_.replace_extension(".sav");
-    rtcPath_ = absolutePath;
+    rtcPath_ = saveBase;
     rtcPath_.replace_extension(".rtc");
     batteryBacked_ = HasBattery(cartridgeHeader.type);
     saveDirty_ = false;

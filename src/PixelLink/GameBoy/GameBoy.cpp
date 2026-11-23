@@ -21,9 +21,10 @@ GameBoy::GameBoy()
 }
 
 auto GameBoy::LoadROM(
-    const std::filesystem::path& path
+    const std::filesystem::path& path,
+    const std::filesystem::path& saveDirectory
 ) -> void {
-    cartridge_.Load(path);
+    cartridge_.Load(path, saveDirectory);
     bus_.InsertCartridge(cartridge_);
 }
 

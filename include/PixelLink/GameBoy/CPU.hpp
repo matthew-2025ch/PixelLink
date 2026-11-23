@@ -1,9 +1,9 @@
 #pragma once
 
 #include <cstdint>
-#include <stdexcept>
 #include <format>
 #include <functional>
+#include <stdexcept>
 
 namespace PixelLink::Test::GameBoy { struct CPUAccess; }
 

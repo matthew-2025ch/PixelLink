@@ -1,7 +1,8 @@
 #include <filesystem>
+
 #include <PixelLink/GameBoy/Cartridge.hpp>
-#include <PixelLink/Test/TestFramework.hpp>
 #include <PixelLink/Test/GameBoy/MapperTestUtils.hpp>
+#include <PixelLink/Test/TestFramework.hpp>
 
 using namespace PixelLink::GameBoy;
 

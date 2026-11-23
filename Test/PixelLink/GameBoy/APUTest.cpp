@@ -1,6 +1,6 @@
 #include <algorithm>
-#include <cstdint>
 #include <cmath>
+#include <cstdint>
 
 #include <PixelLink/GameBoy/APU.hpp>
 #include <PixelLink/GameBoy/GameBoy.hpp>

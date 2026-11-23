@@ -4,11 +4,12 @@
 #include <stdexcept>
 #include <string>
 
-#include <SDL3/SDL.h>
-
+#include <PixelLink/GameBoy/GameBoyCore.hpp>
 #include <PixelLink/Frontend/Emulator.hpp>
 #include <PixelLink/Test/TestFramework.hpp>
 #include <PixelLink/Test/TestSuites.hpp>
+
+#include <SDL3/SDL.h>
 
 namespace PixelLink::Test::Frontend::AudioTest {
 namespace {
@@ -65,14 +66,14 @@ void testAutomaticAudioPlayback() {
     CHECK(!emulator.PushAudio(std::array<float, 1>{0.0f}));
 
     // No renderer or window is needed for APU output to reach SDL.
-    auto& bus = emulator.Core().GetBus();
+    auto& bus = PixelLink::GameBoy::GetMachine(emulator.Core()).GetBus();
     bus.Write(0xFF25, 0x22);
     bus.Write(0xFF16, 0x80);
     bus.Write(0xFF17, 0xF0);
     bus.Write(0xFF18, 0x00);
     bus.Write(0xFF19, 0x87);
     CHECK(emulator.RunFrame());
-    CHECK(emulator.Core().GetAPU().TakeSamples().empty());
+    CHECK(PixelLink::GameBoy::GetMachine(emulator.Core()).GetAPU().TakeSamples().empty());
 
     emulator.ShutdownAudio();
     CHECK(!emulator.IsAudioInitialized());

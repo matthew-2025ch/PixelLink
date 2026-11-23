@@ -1,6 +1,7 @@
 #pragma once
-#include "PixelLink/GameBoy/Mapper/Mapper.hpp"
 #include <vector>
+
+#include "PixelLink/GameBoy/Mapper/Mapper.hpp"
 
 namespace PixelLink::GameBoy {
 

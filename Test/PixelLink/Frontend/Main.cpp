@@ -1,6 +1,7 @@
-#include <SDL3/SDL_main.h>
 #include <PixelLink/Test/TestRunner.hpp>
 #include <PixelLink/Test/TestSuites.hpp>
+
+#include <SDL3/SDL_main.h>
 
 int main(int argc, char* argv[]) {
     (void)argc;

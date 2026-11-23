@@ -1,4 +1,3 @@
-#include <PixelLink/Frontend/TextRenderer.hpp>
 #include <algorithm>
 #include <cstdint>
 #include <vector>
@@ -11,6 +10,8 @@
 #endif
 #include <windows.h>
 #endif
+
+#include <PixelLink/Frontend/TextRenderer.hpp>
 
 namespace PixelLink::Frontend {
 TextRenderer::~TextRenderer() {
@@ -77,14 +78,25 @@ TextRenderer::Label TextRenderer::MakeLabel(const std::string& text, const int s
     return label;
 }
 
+TextRenderer::Label& TextRenderer::Prepare(const std::string& text, const int size, const int maxWidth) {
+    const auto key = std::to_string(size) + ":" + std::to_string(maxWidth) + ":" + text;
+    auto [it, inserted] = cache_.try_emplace(key);
+    if (inserted) it->second = MakeLabel(text, size, maxWidth);
+    auto& label = it->second;
+    label.used = frame_;
+    return label;
+}
+
+float TextRenderer::Width(const std::string& text, const int size, const float maxWidth) {
+    if (text.empty()) return 0;
+    const auto& label = Prepare(text, size, static_cast<int>(maxWidth));
+    return label.texture ? static_cast<float>(label.width) : std::min(maxWidth, static_cast<float>(text.size() * size));
+}
+
 void TextRenderer::Draw(const std::string& text, const float x, const float y, const int size,
                          const SDL_Color color, const float maxWidth) {
     if (text.empty()) return;
-    const auto key = std::to_string(size) + ":" + std::to_string(static_cast<int>(maxWidth)) + ":" + text;
-    auto [it, inserted] = cache_.try_emplace(key);
-    if (inserted) it->second = MakeLabel(text, size, static_cast<int>(maxWidth));
-    auto& label = it->second;
-    label.used = frame_;
+    auto& label = Prepare(text, size, static_cast<int>(maxWidth));
     if (label.texture) {
         SDL_SetTextureColorMod(label.texture, color.r, color.g, color.b);
         SDL_SetTextureAlphaMod(label.texture, color.a);

@@ -1,11 +1,11 @@
-#include <PixelLink/GameBoy/APU.hpp>
-
-#include <array>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <limits>
 #include <utility>
+
+#include <PixelLink/GameBoy/APU.hpp>
 
 namespace PixelLink::GameBoy {
 

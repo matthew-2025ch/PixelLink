@@ -4,12 +4,12 @@
 
 #include <PixelLink/GameBoy/APU.hpp>
 #include <PixelLink/GameBoy/Bus.hpp>
-#include <PixelLink/GameBoy/CPU.hpp>
 #include <PixelLink/GameBoy/Cartridge.hpp>
+#include <PixelLink/GameBoy/CPU.hpp>
 #include <PixelLink/GameBoy/Joypad.hpp>
 #include <PixelLink/GameBoy/PPU.hpp>
-#include <PixelLink/GameBoy/Timer.hpp>
 #include <PixelLink/GameBoy/Serial.hpp>
+#include <PixelLink/GameBoy/Timer.hpp>
 
 namespace PixelLink::GameBoy {
 
@@ -17,7 +17,7 @@ class GameBoy {
 public:
     GameBoy();
 
-    auto LoadROM(const std::filesystem::path& path) -> void;
+    auto LoadROM(const std::filesystem::path& path, const std::filesystem::path& saveDirectory = {}) -> void;
     auto Step() -> int;
 
     auto SetButton(

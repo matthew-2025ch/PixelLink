@@ -1,4 +1,5 @@
 #include <array>
+
 #include <PixelLink/GameBoy/GameBoy.hpp>
 #include <PixelLink/GameBoy/Serial.hpp>
 #include <PixelLink/Test/TestFramework.hpp>

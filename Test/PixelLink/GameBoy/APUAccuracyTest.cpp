@@ -1,14 +1,15 @@
-#include <PixelLink/GameBoy/GameBoy.hpp>
-#include <PixelLink/Test/TestFramework.hpp>
-#include <PixelLink/Test/TestSuites.hpp>
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
 #include <format>
 #include <stdexcept>
 #include <string>
-#include <chrono>
+
+#include <PixelLink/GameBoy/GameBoy.hpp>
+#include <PixelLink/Test/TestFramework.hpp>
+#include <PixelLink/Test/TestSuites.hpp>
 
 namespace PixelLink::Test::GameBoy::APUAccuracyTest {
 namespace {

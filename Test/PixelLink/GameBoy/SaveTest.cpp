@@ -8,9 +8,9 @@
 #include <utility>
 
 #include <PixelLink/GameBoy/Cartridge.hpp>
+#include <PixelLink/Test/GameBoy/MapperTestUtils.hpp>
 #include <PixelLink/Test/TestFramework.hpp>
 #include <PixelLink/Test/TestSuites.hpp>
-#include <PixelLink/Test/GameBoy/MapperTestUtils.hpp>
 
 using namespace PixelLink::GameBoy;
 
