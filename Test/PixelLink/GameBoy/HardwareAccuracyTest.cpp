@@ -60,7 +60,7 @@ constexpr std::array ROM_NAMES = {
 
 void run() {
     const auto romDirectory = std::filesystem::path(PIXELLINK_PROJECT_DIR) /
-        "assests/roms/mooneye/acceptance";
+        "assests/gameboy/mooneye/acceptance";
     std::size_t failures = 0;
 
     for (const auto* name : ROM_NAMES) {

@@ -86,7 +86,7 @@
    - [x] FrontendTest
    - [x] Emulator / ROM / SDL integration test
    - [x] Standalone PixelLink SDL application (Chinese UI; no test executable required)
-   - [x] Recursive assests/roms library; external ROM imports and opens copy into the library
+   - [x] Recursive assests/gameboy library; external ROM imports and opens copy into the library
    - [x] ROM selection, search, refresh, native multi-file import and drag/drop
    - [x] Fresh core per game, enter/exit, pause, mute and focus-loss handling
    - [x] Manual/periodic/exit battery saves, automatic loading and visible failure recovery
@@ -333,6 +333,42 @@ Planning baseline revised on 2026-11-12. All unchecked items are pending impleme
 - [x] Concept-map dark library and game layouts with existing save-failure recovery.
 - [x] Console-neutral peer session, versioned wire codec, synchronization interface and bounded in-process transport.
 - [x] Headless architecture regression and a second test-only console injected through the full desktop frontend.
-- [ ] Real NES/FC core, machine-specific synchronization protocols, GB event-boundary scheduler/cable/adapter, room UI and LAN/WAN sockets.
+- [x] Real NES/FC core (completed in the 2026-12-06 integration below).
+- [ ] Machine-specific synchronization protocols, GB event-boundary scheduler/cable/adapter, room UI and LAN/WAN sockets.
 
 See [architecture](docs/architecture.md) for extension points and remaining implementation boundaries. This foundation does not complete Stage 2 or Stage 3 multiplayer acceptance.
+
+## FC / NES Integration (2026-12-06)
+
+- [x] Register a real FC/NES core through the existing factory and core contracts; reuse the desktop game view and keep the GB instruction implementation unchanged.
+- [x] Vendor the MIT binjnes core subset at a fixed revision, with isolated C bridge and documented integration patches.
+- [x] Validate iNES / supported NES 2.0 headers, mapper and storage bounds; expose mappers 0, 1, 2, 3, 4, 7 and 23.
+- [x] Connect 256×240 video, regional frame pacing, PCM, two controller ports and independent battery-save profiles.
+- [x] Add original synthetic ROM coverage and a pinned, SHA-256-verified public accuracy-ROM acquisition script.
+- [ ] Record commercial Contra variant compatibility with an actual user-supplied ROM and gameplay acceptance.
+- [ ] Player 2 desktop key/gamepad bindings, deterministic NES network input synchronization and complete snapshot/rollback support.
+
+See [FC/NES usage](docs/nes.md) for file formats, scope, public test inputs and build commands. Test results must be recorded from actual runs; the integration does not complete Stage 2 or Stage 3 multiplayer acceptance.
+
+## Per-Console Workspaces and Resource Layout (2026-12-06)
+
+- [x] Move the complete GB library from `assests/roms/` to `assests/gameboy/`, retaining test subdirectories and ignored battery/RTC files; verify every original file by size and SHA-256.
+- [x] Add `assests/nes/` with the original PixelLink NES demo and resource notes; keep optional public accuracy fixtures under ignored `out/`.
+- [x] Preserve independent browse/run state for Game Boy and FC/NES workspaces, pause inactive machines and restore only switch-induced pauses.
+- [x] Save all workspaces before shutdown and retain every instance if a save fails.
+- [x] Expose separate GB/NES roots and console selection; keep `--rom-dir` as a GB compatibility alias.
+- [x] Record each application run under project-root `log/`, with levels, startup/shutdown, elapsed time and configurable `SPDLOG_LEVEL`; retain application history separately from build-directory test-log retention.
+
+- [x] Add independent `LoggingTest` coverage for Unicode paths, distinct run files, retained history, level filtering, lifecycle/timing/exit codes, failures and previous-logger restoration.
+- [x] Extend `DesktopTest` with dual-workspace machine/navigation retention, pause/audio semantics, format isolation, pending-switch protection and all-console save-failure recovery.
+
+Migration audit is a local build artifact at `out/asset-migration-2026-12-06.json`. Its original-file hashes include existing ignored saves; `assests/conceptmap/` stays unchanged.
+
+### Validation Record (2026-12-06)
+
+- MSVC x64 Debug and Release builds passed for the application and all test executables.
+- Release: all six selected CTest suites passed (54.68 s); after the cross-console import fix, `DesktopTest` passed again (13.09 s).
+- Debug: the same six suites passed (154.56 s), including 36 public NES accuracy ROMs and all 211 GB cases (40 Mooneye and 12 Blargg hardware ROMs included).
+- Desktop regression covers retained GB/NES instances, cross-console import visibility, input/audio/pause transitions, and save-failure recovery for either console. Generated NES and workspace screenshots were visually checked.
+- The actual application run created a project-root log with console selection, normal shutdown, exit code 0 and a 31.517 s duration. Further manual window interaction was stopped with Esc; no commercial Contra gameplay or real-device audio acceptance is claimed.
+- All 65 migrated GB files matched the original size and SHA-256, including the pre-existing ignored save. The optional NES accuracy download also passed checksum verification.

@@ -115,4 +115,12 @@ namespace LibraryPreviewTest {
     void run();
 }
 
+namespace NESIntegrationTest {
+    void run();
+}
+
+namespace ConsoleWorkspaceTest {
+    void run();
+}
+
 } // namespace PixelLink::Test::Desktop

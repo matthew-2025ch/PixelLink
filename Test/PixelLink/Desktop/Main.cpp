@@ -22,5 +22,7 @@ int main(int argc, char* argv[]) {
         LocalGameTest::run();
         LibraryPreviewTest::run();
         RunCoreReuseTests();
+        NESIntegrationTest::run();
+        ConsoleWorkspaceTest::run();
     });
 }

@@ -17,12 +17,15 @@ void RunCoreReuseTests() {
         const auto source = fixture.path / "external.NES", root = fixture.path / "library";
         { std::ofstream file(source); file << "FAKENES"; }
         { std::ofstream file(fixture.path / "external.state"); file << "existing-save"; }
-        Application app({root, {}, true, registry});
+        ApplicationOptions options{root, {}, true, registry};
+        options.nesDirectory=fixture.path / "nes";
+        Application app(std::move(options));
         ConfigureDrivers(); app.Initialize();
         CHECK(app.ImportROM(source));
+        CHECK(app.ActiveConsole() == Console::NES);
         CHECK(app.Library().Entries().size() == 1);
-        CHECK(std::filesystem::exists(root / "external.state"));
-        CHECK(app.OpenROM(root / "external.NES"));
+        CHECK(std::filesystem::exists(fixture.path / "nes/external.state"));
+        CHECK(app.OpenROM(fixture.path / "nes/external.NES"));
         auto& emulator = *app.CurrentEmulator();
         auto& core = dynamic_cast<PixelLink::TestUtils::TestCore&>(emulator.Core());
         CHECK(emulator.FramesPerSecond() == 50.0); CHECK(emulator.ScreenWidth() == 256 && emulator.ScreenHeight() == 240);

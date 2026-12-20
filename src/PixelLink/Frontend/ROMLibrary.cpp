@@ -37,12 +37,30 @@ fs::path UTF8Path(const std::string& value) {
 }
 
 ROMLibrary::ROMLibrary(fs::path root, std::vector<fs::path> additionalRoots,
-                       std::shared_ptr<const Core::CoreRegistry> registry)
-    : registry_(registry ? std::move(registry) : Runtime::BuiltInCores()), root_(fs::absolute(std::move(root))), additionalRoots_(std::move(additionalRoots)) {}
+                       std::shared_ptr<const Core::CoreRegistry> registry, std::vector<std::string> extensions)
+    : registry_(registry ? std::move(registry) : Runtime::BuiltInCores()), root_(fs::absolute(std::move(root))),
+      additionalRoots_(std::move(additionalRoots)), extensions_(std::move(extensions)) {}
 
 const std::vector<ROMEntry>& ROMLibrary::Entries() const noexcept { return entries_; }
 const fs::path& ROMLibrary::Root() const noexcept { return root_; }
 const std::vector<std::string>& ROMLibrary::Warnings() const noexcept { return warnings_; }
+
+bool ROMLibrary::Supports(const fs::path& source) const {
+    if (!registry_->Supports(source)) return false;
+    if (extensions_.empty()) return true;
+    auto extension = PathUTF8(source.extension());
+    std::transform(extension.begin(), extension.end(), extension.begin(),
+        [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return std::find(extensions_.begin(), extensions_.end(), extension) != extensions_.end();
+}
+
+std::vector<std::string> ROMLibrary::Extensions() const {
+    auto result = registry_->Extensions();
+    if (!extensions_.empty()) std::erase_if(result, [&](const auto& extension) {
+        return std::find(extensions_.begin(), extensions_.end(), extension) == extensions_.end();
+    });
+    return result;
+}
 
 void ROMLibrary::Refresh() {
     entries_.clear();
@@ -61,7 +79,7 @@ void ROMLibrary::Refresh() {
         while (it != end) {
             const auto file = it->path();
             std::error_code fileError;
-            if (it->is_regular_file(fileError) && registry_->Supports(file)) {
+            if (it->is_regular_file(fileError) && Supports(file)) {
                 const auto canonical = fs::weakly_canonical(file, fileError);
                 if (!fileError && visited.insert(canonical).second) {
                     const auto size = fs::file_size(file, fileError);
@@ -87,6 +105,7 @@ void ROMLibrary::ValidateROM(const fs::path& source, std::shared_ptr<const Core:
 }
 
 fs::path ROMLibrary::Import(const fs::path& source) {
+    if (!Supports(source)) throw std::runtime_error("此 ROM 不属于当前机型的游戏库");
     const auto info = registry_->Inspect(source);
     fs::create_directories(root_);
     auto destination = root_ / source.filename();

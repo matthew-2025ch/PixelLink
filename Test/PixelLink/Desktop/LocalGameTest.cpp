@@ -26,7 +26,7 @@ void testLocalGameAudioAndRendering() {
     ConfigureDrivers();
     app.Initialize();
     for (const auto* name : names) {
-        const auto source = project / "assests/roms" / name;
+        const auto source = project / "assests/gameboy" / name;
         const auto copy = fixture.path / name;
         fs::copy_file(source, copy);
         CHECK(app.OpenROM(copy));

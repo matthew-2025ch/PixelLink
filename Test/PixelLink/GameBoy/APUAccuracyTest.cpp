@@ -78,7 +78,7 @@ void RunROM(const std::filesystem::path& path) {
 }
 
 void run() {
-    const auto directory = std::filesystem::path(PIXELLINK_PROJECT_DIR) / "assests/roms/blargg-dmg-sound";
+    const auto directory = std::filesystem::path(PIXELLINK_PROJECT_DIR) / "assests/gameboy/blargg-dmg-sound";
     unsigned failures = 0;
     for (const auto* name : NAMES) {
         try {

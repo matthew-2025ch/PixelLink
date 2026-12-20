@@ -23,7 +23,8 @@ class ROMLibrary {
 public:
     explicit ROMLibrary(std::filesystem::path root,
                         std::vector<std::filesystem::path> additionalRoots = {},
-                        std::shared_ptr<const Core::CoreRegistry> registry = {});
+                        std::shared_ptr<const Core::CoreRegistry> registry = {},
+                        std::vector<std::string> extensions = {});
     void Refresh();
     [[nodiscard]] const std::vector<ROMEntry>& Entries() const noexcept;
     [[nodiscard]] const std::filesystem::path& Root() const noexcept;
@@ -34,12 +35,15 @@ public:
     static void ValidateROM(const std::filesystem::path& source,
                             std::shared_ptr<const Core::CoreRegistry> registry = {});
     [[nodiscard]] const Core::CoreRegistry& Registry() const noexcept { return *registry_; }
+    [[nodiscard]] bool Supports(const std::filesystem::path& source) const;
+    [[nodiscard]] std::vector<std::string> Extensions() const;
 private:
     std::shared_ptr<const Core::CoreRegistry> registry_;
     std::filesystem::path root_;
     std::vector<std::filesystem::path> additionalRoots_;
     std::vector<ROMEntry> entries_;
     std::vector<std::string> warnings_;
+    std::vector<std::string> extensions_;
 };
 
 } // namespace PixelLink::Frontend

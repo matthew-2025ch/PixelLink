@@ -1,7 +1,10 @@
 #pragma once
+
+#include <array>
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include <PixelLink/Frontend/Emulator.hpp>
@@ -11,11 +14,15 @@
 #include <SDL3/SDL.h>
 
 namespace PixelLink::Frontend {
+enum class Console { GameBoy, NES };
+
 struct ApplicationOptions {
-    std::filesystem::path romDirectory;
+    std::filesystem::path romDirectory; // Game Boy library; retained for existing hosts.
     std::vector<std::filesystem::path> additionalRoots;
     bool hidden = false;
     std::shared_ptr<const Core::CoreRegistry> cores;
+    std::filesystem::path nesDirectory;
+    Console initialConsole = Console::GameBoy;
 };
 
 class Application {
@@ -35,31 +42,34 @@ public:
     Application& operator=(const Application&) = delete;
     void Initialize();
     int Run();
-    // These are also used by the bounded, noninteractive integration suite.
     void HandleEvent(const SDL_Event& event);
     void Draw();
     [[nodiscard]] bool Present();
     void AdvanceFrame();
-    // Returns false while a battery-backed game awaits save-and-switch confirmation.
-    // Invalid ROMs and failed saves leave the current emulator intact.
+    // Each console keeps its game, library navigation and tab state. A pending
+    // save-and-switch dialog must be resolved before changing workspaces.
+    bool SelectConsole(Console console);
+    [[nodiscard]] Console ActiveConsole() const noexcept { return activeConsole_; }
     bool OpenROM(const std::filesystem::path& path);
     bool ConfirmGameSwitch(bool saveAndSwitch);
     bool NavigateTo(const std::filesystem::path& directory);
     void SelectTab(Tab tab);
-    [[nodiscard]] Tab ActiveTab() const noexcept { return activeTab_; }
-    [[nodiscard]] bool SwitchPending() const noexcept { return pendingROM_.has_value(); }
-    [[nodiscard]] const std::filesystem::path& CurrentDirectory() const noexcept { return directory_; }
-    [[nodiscard]] const std::vector<BrowserEntry>& BrowserEntries() const noexcept { return browser_; }
+    [[nodiscard]] Tab ActiveTab() const noexcept { return State().activeTab; }
+    [[nodiscard]] bool SwitchPending() const noexcept { return State().pendingROM.has_value(); }
+    [[nodiscard]] const std::filesystem::path& CurrentDirectory() const noexcept { return State().directory; }
+    [[nodiscard]] const std::vector<BrowserEntry>& BrowserEntries() const noexcept { return State().browser; }
     bool SaveGame();
+    bool SaveAllGames();
     bool ExitGame();
     bool ImportROM(const std::filesystem::path& path);
     bool SaveScreenshot(const std::filesystem::path& path);
-    [[nodiscard]] bool InGame() const noexcept { return emulator_ != nullptr; }
-    [[nodiscard]] bool Paused() const noexcept { return paused_; }
+    [[nodiscard]] bool InGame() const noexcept { return State().emulator != nullptr; }
+    [[nodiscard]] bool Paused() const noexcept { return State().paused; }
+    [[nodiscard]] bool Muted() const noexcept { return State().muted; }
     [[nodiscard]] bool Running() const noexcept { return running_; }
-    [[nodiscard]] const ROMLibrary& Library() const noexcept { return library_; }
-    [[nodiscard]] const std::string& Status() const noexcept { return status_; }
-    [[nodiscard]] Emulator* CurrentEmulator() noexcept { return emulator_.get(); }
+    [[nodiscard]] const ROMLibrary& Library() const noexcept { return State().library; }
+    [[nodiscard]] const std::string& Status() const noexcept { return State().status; }
+    [[nodiscard]] Emulator* CurrentEmulator() noexcept { return State().emulator.get(); }
 private:
     struct DialogResult {
         std::mutex mutex;
@@ -70,49 +80,59 @@ private:
         std::string filterPattern;
         SDL_DialogFileFilter filter{};
     };
-    ApplicationOptions options_;
-    ROMLibrary library_;
-    SDL_Window* window_ = nullptr;
-    SDL_Renderer* renderer_ = nullptr;
-    std::unique_ptr<TextRenderer> text_;
-    std::unique_ptr<Emulator> emulator_;
-    // Shared ownership keeps the callback alive if the app closes mid-dialog.
-    std::shared_ptr<DialogResult> dialog_;
-    std::vector<BrowserEntry> browser_;
-    std::vector<std::filesystem::path> sidebarFolders_;
-    std::size_t sidebarPage_ = 0;
-    std::filesystem::path directory_;
-    std::vector<std::filesystem::path> history_;
-    std::size_t historyIndex_ = 0;
-    Tab activeTab_ = Tab::Library;
-    bool resumeOnGameTab_ = false;
-    std::optional<std::filesystem::path> pendingROM_;
-    bool switchWasRunning_ = false;
     struct Preview {
         bool valid = false;
         bool battery = false;
         std::string title, mapper, hardware, error;
         std::uintmax_t ramSize = 0;
-    } preview_;
-    std::size_t selected_ = 0;
-    std::size_t scroll_ = 0;
-    std::string search_;
-    std::string status_ = "选择游戏，或导入你的 ROM 文件";
-    std::string gameName_;
-    std::filesystem::path gamePath_;
-    bool searchFocused_ = false;
-    bool addressFocused_ = false;
-    std::string addressText_;
+    };
+    struct Workspace {
+        Workspace(std::filesystem::path root, std::vector<std::filesystem::path> additionalRoots,
+                  std::shared_ptr<const Core::CoreRegistry> registry, std::vector<std::string> extensions)
+            : library(std::move(root), std::move(additionalRoots), std::move(registry), std::move(extensions)),
+              directory(library.Root()) {}
+        ROMLibrary library;
+        std::unique_ptr<Emulator> emulator;
+        std::vector<BrowserEntry> browser;
+        std::vector<std::filesystem::path> sidebarFolders;
+        std::size_t sidebarPage = 0;
+        std::filesystem::path directory;
+        std::vector<std::filesystem::path> history;
+        std::size_t historyIndex = 0;
+        Tab activeTab = Tab::Library;
+        bool resumeOnGameTab = false;
+        bool resumeOnConsole = false;
+        std::optional<std::filesystem::path> pendingROM;
+        bool switchWasRunning = false;
+        Preview preview;
+        std::size_t selected = 0, scroll = 0;
+        std::string search;
+        std::string status = "选择游戏，或导入你的 ROM 文件";
+        std::string gameName;
+        std::filesystem::path gamePath;
+        bool searchFocused = false, addressFocused = false;
+        std::string addressText;
+        bool paused = false, muted = false, statusError = false, saveFailed = false;
+        std::uint64_t lastAutoSave = 0;
+    };
+    ApplicationOptions options_;
+    std::array<std::unique_ptr<Workspace>, 2> workspaces_;
+    Console activeConsole_ = Console::GameBoy;
+    [[nodiscard]] Workspace& State() noexcept { return *workspaces_[static_cast<std::size_t>(activeConsole_)]; }
+    [[nodiscard]] const Workspace& State() const noexcept { return *workspaces_[static_cast<std::size_t>(activeConsole_)]; }
+    [[nodiscard]] bool AnyPendingSwitch() const noexcept;
+    bool SaveWorkspace(Workspace& state, Console console);
+    bool ExitAllGames();
+    void UpdateWindowTitle();
+    SDL_Window* window_ = nullptr;
+    SDL_Renderer* renderer_ = nullptr;
+    std::unique_ptr<TextRenderer> text_;
+    std::shared_ptr<DialogResult> dialog_;
     bool running_ = true;
-    bool paused_ = false;
-    bool muted_ = false;
-    bool statusError_ = false;
     bool sdlInitialized_ = false;
     bool audioAvailable_ = false;
     bool focused_ = true;
-    std::uint64_t lastAutoSave_ = 0;
-    float mouseX_ = -1;
-    float mouseY_ = -1;
+    float mouseX_ = -1, mouseY_ = -1;
     void Filter();
     void Refresh();
     void UpdatePreview();

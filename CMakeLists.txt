@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(
     PixelLink
     VERSION 0.1.0
-    LANGUAGES CXX
+    LANGUAGES C CXX
 )
 
 set(CMAKE_CXX_STANDARD 20)
@@ -83,9 +83,30 @@ target_include_directories(PixelLinkGameBoy
 )
 target_link_libraries(PixelLinkGameBoy PUBLIC PixelLink::Core)
 
+add_library(PixelLinkNESBackend STATIC
+    external/binjnes/src/common.c
+    external/binjnes/src/cartdb.c
+    external/binjnes/src/emulator.c
+    src/PixelLink/NES/Backend.c
+)
+set_target_properties(PixelLinkNESBackend PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+target_include_directories(PixelLinkNESBackend PRIVATE external/binjnes/src)
+if(MSVC)
+    target_compile_definitions(PixelLinkNESBackend PRIVATE BINJNES_MSVC _CRT_SECURE_NO_WARNINGS)
+    target_compile_options(PixelLinkNESBackend PRIVATE /wd4098 /wd4146)
+elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
+    target_compile_definitions(PixelLinkNESBackend PRIVATE BINJNES_CLANG)
+else()
+    target_compile_definitions(PixelLinkNESBackend PRIVATE BINJNES_GCC)
+endif()
+
+add_library(PixelLinkNES STATIC src/PixelLink/NES/ROM.cpp src/PixelLink/NES/NESCore.cpp)
+add_library(PixelLink::NES ALIAS PixelLinkNES)
+target_link_libraries(PixelLinkNES PUBLIC PixelLink::Core PRIVATE PixelLinkNESBackend)
+
 add_library(PixelLinkRuntime STATIC src/PixelLink/Runtime/BuiltInCores.cpp)
 add_library(PixelLink::Runtime ALIAS PixelLinkRuntime)
-target_link_libraries(PixelLinkRuntime PUBLIC PixelLink::Core PRIVATE PixelLink::GameBoy)
+target_link_libraries(PixelLinkRuntime PUBLIC PixelLink::Core PRIVATE PixelLink::GameBoy PixelLink::NES)
 
 # ------------------------------------------------------------
 # Embeddable emulator
@@ -128,15 +149,26 @@ endif()
 add_executable(PixelLink WIN32 src/PixelLink/Main.cpp)
 target_link_libraries(PixelLink PRIVATE PixelLinkDesktop)
 target_compile_definitions(PixelLink PRIVATE PIXELLINK_PROJECT_DIR="${CMAKE_SOURCE_DIR}")
+add_custom_command(TARGET PixelLink POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/external/binjnes/LICENSE"
+        "$<TARGET_FILE_DIR:PixelLink>/binjnes-LICENSE.txt"
+    VERBATIM
+)
 
 # ------------------------------------------------------------
 # Logging utilities
 # ------------------------------------------------------------
 
-add_library(PixelLinkUtils STATIC src/PixelLink/Utils/Logger.cpp)
+add_library(PixelLinkUtils STATIC
+    src/PixelLink/Utils/Logger.cpp
+    src/PixelLink/Utils/ApplicationLog.cpp
+)
 add_library(PixelLink::Utils ALIAS PixelLinkUtils)
 target_include_directories(PixelLinkUtils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(PixelLinkUtils PUBLIC spdlog::spdlog)
+target_link_libraries(PixelLinkDesktop PRIVATE PixelLink::Utils)
+target_link_libraries(PixelLink PRIVATE PixelLink::Utils)
 
 # ------------------------------------------------------------
 # Game Boy tests
@@ -157,6 +189,22 @@ add_executable(ArchitectureTest Test/PixelLink/Architecture/Main.cpp)
 target_link_libraries(ArchitectureTest PRIVATE PixelLink::Core PixelLink::GameBoy PixelLink::Netplay PixelLink::TestSupport)
 add_test(NAME ArchitectureTest COMMAND ArchitectureTest)
 set_tests_properties(ArchitectureTest PROPERTIES TIMEOUT 15 LABELS "architecture;automatic")
+
+add_executable(LoggingTest Test/PixelLink/Logging/Main.cpp)
+target_link_libraries(LoggingTest PRIVATE PixelLink::Utils)
+add_test(NAME LoggingTest COMMAND LoggingTest)
+set_tests_properties(LoggingTest PROPERTIES TIMEOUT 15 LABELS "logging;automatic")
+
+add_executable(NESTest Test/PixelLink/NES/Main.cpp)
+target_link_libraries(NESTest PRIVATE PixelLink::NES PixelLink::Runtime PixelLink::TestSupport)
+target_compile_definitions(NESTest PRIVATE PIXELLINK_NES_TEST_DIR="${CMAKE_BINARY_DIR}/NESTest")
+add_test(NAME NESTest COMMAND NESTest)
+set_tests_properties(NESTest PROPERTIES TIMEOUT 30 LABELS "nes;automatic")
+set(PIXELLINK_NES_ACCURACY_ROM_DIR "" CACHE PATH "Optional checkout of christopherpow/nes-test-roms")
+if(NOT PIXELLINK_NES_ACCURACY_ROM_DIR STREQUAL "")
+    add_test(NAME NESAccuracyTest COMMAND NESTest --accuracy "${PIXELLINK_NES_ACCURACY_ROM_DIR}")
+    set_tests_properties(NESAccuracyTest PROPERTIES TIMEOUT 300 LABELS "nes;accuracy")
+endif()
 
 add_executable(GameBoyTest
     Test/PixelLink/GameBoy/Main.cpp
@@ -260,6 +308,8 @@ add_executable(DesktopTest
     Test/PixelLink/Desktop/LocalGameTest.cpp
     Test/PixelLink/Desktop/LibraryPreviewTest.cpp
     Test/PixelLink/Desktop/CoreReuseTest.cpp
+    Test/PixelLink/Desktop/NESIntegrationTest.cpp
+    Test/PixelLink/Desktop/ConsoleWorkspaceTest.cpp
     Test/PixelLink/Desktop/TestUtils.cpp
     # Reuse the automatic audio check also run by FrontendTest.
     Test/PixelLink/Frontend/AudioTest.cpp

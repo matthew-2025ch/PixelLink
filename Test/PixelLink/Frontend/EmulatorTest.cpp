@@ -26,7 +26,7 @@ constexpr int WINDOW_HEIGHT =
 
 const std::filesystem::path ROM_PATH =
     std::filesystem::path(PIXELLINK_PROJECT_DIR) /
-    LR"(assests/roms/Super Breakout! (Europe) (En,Fr,De,Es,It,Nl) (GB Compatible).gbc)";
+    LR"(assests/gameboy/Super Breakout! (Europe) (En,Fr,De,Es,It,Nl) (GB Compatible).gbc)";
 
 constexpr double FRAME_SECONDS =
     70'224.0 / 4'194'304.0;

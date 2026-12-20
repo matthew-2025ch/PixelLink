@@ -11,7 +11,7 @@ namespace {
 
 void testProjectLibraryPreview() {
     const auto project = fs::path(PIXELLINK_PROJECT_DIR);
-    Application app({project / "assests/roms", {}, true});
+    Application app({project / "assests/gameboy", {}, true});
     ConfigureDrivers();
     app.Initialize();
     CHECK(app.Library().Entries().size() >= 52); // 40 Mooneye + 12 APU tests.
@@ -30,7 +30,7 @@ void testProjectLibraryPreview() {
 void testConceptGamePreview() {
     Fixture fixture("concept-game-preview");
     const auto copy=fixture.path / "TicTacToe.gb";
-    fs::copy_file(fs::path(PIXELLINK_PROJECT_DIR) / "assests/roms/TicTacToe.gb",copy);
+    fs::copy_file(fs::path(PIXELLINK_PROJECT_DIR) / "assests/gameboy/TicTacToe.gb",copy);
     Application app({fixture.path,{},true});
     ConfigureDrivers(); app.Initialize(); CHECK(app.OpenROM(copy));
     for(int frame=0;frame<180;++frame) app.AdvanceFrame();
